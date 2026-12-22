@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoarfell</title>
+<meta name="claude:search" content="Hoarfell is a playable demo of a minimalist side-scrolling action RPG set in snowy mountains and valleys. You walk, slide on a shield and fight along real slopes: combos, parries, dodges, posture breaks and high ground. You relight lanterns, learn techniques, talk to a hermit and face a boss at the pass. Flat layered silhouettes, sunset haze, night aurora and falling snow, in the mood of Alto's Adventure.">
+<meta name="description" content="A minimalist action RPG in snowy mountains and valleys. Relight the lanterns, fight along the slopes and face the Tollkeeper.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hoarfell">
+<meta property="og:description" content="A minimalist action RPG in snowy mountains and valleys. Playable demo.">
+<meta property="og:url" content="https://kanver-beep.github.io/hoarfell/">
+<meta property="og:image" content="https://kanver-beep.github.io/hoarfell/docs/screenshot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23553a78'/%3E%3Ccircle cx='22' cy='11' r='4' fill='%23ffd08a'/%3E%3Cpath d='M3 27 13 8l10 19z' fill='%23fff4e8'/%3E%3Cpath d='m15 27 7-11 7 11z' fill='%23d9c3dd'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff4e8;--soft:rgba(255,244,232,.72);--line:rgba(255,244,232,.34);--coral:#ff7460;--gold:#ffd08a;--ice:#a9e6ff;--night:#171436;
+ --l:max(26px,env(safe-area-inset-left,0px));--r:max(26px,env(safe-area-inset-right,0px));--t:max(22px,env(safe-area-inset-top,0px));--b:max(22px,env(safe-area-inset-bottom,0px))}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font:400 17px/1.45 "Alegreya Sans","Gill Sans","Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
+#game{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{pointer-events:none}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus{outline:none}
+button:focus-visible{outline:1.5px solid var(--gold);outline-offset:5px;border-radius:2px}
+kbd{font:500 .88em/1 "Alegreya Sans","Segoe UI",sans-serif;display:inline-block;padding:.22em .5em .26em;border:1px solid var(--line);border-radius:5px;margin:0 .12em;background:rgba(20,17,46,.28)}
+
+/* heads-up display */
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;text-shadow:0 1px 10px rgba(26,18,52,.45)}
+.on #hud{opacity:1}.on.menu #hud{opacity:0;transition-duration:.3s}
+.tl{position:absolute;left:var(--l);top:var(--t)}
+.emb{display:flex;align-items:center;gap:10px;font-size:25px;line-height:1;color:var(--gold);font-weight:500;font-variant-numeric:tabular-nums}
+.emb svg{width:22px;height:22px}
+.bar{height:5px;border-radius:3px;background:rgba(22,17,48,.42);margin-top:9px;position:relative;overflow:hidden}
+.bar i,.bar u{position:absolute;inset:0;transform-origin:0 50%;border-radius:3px}
+.bar u{background:rgba(255,255,255,.5)}
+#hp{width:210px;margin-top:15px;height:6px}#hp i{background:var(--coral)}
+#st{width:170px;height:4px}#st i{background:var(--ink)}
+.pips{display:flex;gap:8px;margin-top:12px;height:16px;align-items:center}
+.pips svg{width:15px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.55}
+.pips svg.f{opacity:1}.pips .tea.f{fill:var(--gold);stroke:var(--gold)}.pips .foc.f{fill:var(--ice);stroke:var(--ice)}
+.pips b{width:9px}
+.tr{position:absolute;right:var(--r);top:calc(var(--t) - 7px);text-align:right}
+#alt{font-size:46px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums}
+#place{color:var(--soft);font-size:20px;margin-top:3px}
+.quest{display:inline-block;margin-top:14px;padding-bottom:4px;border-bottom:1.5px solid var(--line);font-size:18px}
+#qn{font-size:18px;margin-top:4px}
+#pauseB{position:absolute;left:calc(var(--l) - 10px);bottom:calc(var(--b) - 10px);width:44px;height:44px;pointer-events:auto;display:flex;gap:7px;align-items:center;justify-content:center}
+#pauseB i{width:5px;height:24px;background:var(--ink);opacity:.8}
+#boss{position:absolute;left:50%;bottom:calc(var(--b) + 26px);width:min(560px,62vw);transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .8s;font-size:21px}
+#boss.on{opacity:1}#boss .bar{height:6px}#boss .bar i{background:var(--ice)}#boss .bar.p{height:3px;width:60%;margin:7px auto 0}#boss .bar.p i{background:var(--gold);transform-origin:50% 50%}
+#area{position:absolute;left:0;right:0;top:17%;text-align:center;font-weight:300;font-size:clamp(34px,5vw,58px);line-height:1.05;opacity:0;transition:opacity 1.4s}
+#area.on{opacity:1}
+#tip{position:absolute;left:50%;bottom:calc(var(--b) + 62px);transform:translate(-50%,8px);width:max-content;max-width:min(86vw,640px);text-align:center;font-size:20px;line-height:1.5;opacity:0;transition:opacity .45s,transform .45s;padding:8px 26px;background:radial-gradient(closest-side,rgba(24,18,52,.62),rgba(24,18,52,0))}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+#boss.on~#tip{bottom:calc(var(--b) + 116px)}
+.touch #tip,.touch #boss.on~#tip{bottom:auto;top:112px}
+
+/* talk */
+#talk{position:absolute;left:0;right:0;bottom:0;padding:70px var(--l) calc(var(--b) + 26px);background:linear-gradient(transparent,rgba(20,15,46,.86) 46%);cursor:pointer}
+#talk>div{max-width:680px;margin:0 auto}
+#who{color:var(--gold);font-size:18px}
+#line{font-size:clamp(20px,2.3vw,25px);line-height:1.4;min-height:2.8em;margin-top:2px}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 34px;margin-top:10px}
+.opt{border-top:1px solid var(--line);padding:11px 0 8px;display:block;width:100%;min-height:44px;transition:border-color .15s}
+.opt b{display:block;font-weight:500;font-size:20px;line-height:1.25}.opt span{display:block;color:var(--soft);font-size:16px;line-height:1.35;margin-top:2px}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--gold)}.opt:hover:not(:disabled) b,.opt:focus-visible b{color:var(--gold)}
+.opt:disabled{cursor:default;opacity:.5}
+#next{color:var(--soft);font-size:16px}
+
+/* full-height sheets: title, rest, pause, end */
+.sheet{position:absolute;inset:0;overflow-y:auto;padding:max(24px,4vh) max(6vw,var(--l));display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(23,17,52,.90),rgba(23,17,52,.74) 38%,rgba(23,17,52,0) 74%)}
+.sheet{scrollbar-width:thin;scrollbar-color:rgba(255,244,232,.3) transparent}
+.sheet>*{width:100%;max-width:470px;flex:none}.sheet>:first-child{margin-top:auto}.sheet>:last-child{margin-bottom:auto}#title>:last-child{margin-bottom:0}
+.sheet h2{font-weight:300;font-size:clamp(34px,3.5vw,46px);line-height:1.05}
+.sheet p{color:var(--soft);margin-top:10px}
+.sheet h3{font-weight:500;font-size:18px;color:var(--gold);margin:20px 0 8px}
+#title{justify-content:flex-end;background:linear-gradient(0deg,rgba(30,20,60,.66),rgba(30,20,60,.08) 52%,transparent);transition:opacity 1s,visibility 1s}
+#title.off{opacity:0;visibility:hidden;pointer-events:none}
+#title h1{font-weight:300;font-size:clamp(68px,12.5vw,158px);line-height:.86;max-width:none;letter-spacing:-.025em;margin-left:-.045em;text-shadow:0 2px 40px rgba(50,22,70,.35)}
+#title p{font-size:clamp(18px,1.9vw,22px);color:var(--ink);max-width:30em;margin-top:18px}
+.go{display:flex;flex-wrap:wrap;gap:6px 34px;margin-top:22px}
+.big{font-size:27px;font-weight:500;min-height:48px;padding:6px 0;border-bottom:2px solid var(--coral);line-height:1.2}
+.big.alt{border-color:var(--line);font-weight:400}.big:hover{color:var(--gold);border-color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));gap:7px 26px;max-width:940px!important;margin-top:24px;font-size:16px;color:var(--soft)}
+.keys div{display:flex;gap:10px;align-items:baseline;justify-content:flex-start}.keys kbd{color:var(--ink)}
+.stat{display:grid;grid-template-columns:86px 1fr auto;gap:12px;align-items:center}.stat b{margin:0}.stat .dots{display:flex;gap:5px}.stat .dots i{width:8px;height:8px;border-radius:50%;border:1.3px solid var(--line)}.stat .dots i.f{background:var(--coral);border-color:var(--coral)}
+.stat .opt-n{grid-column:1/-1;margin-top:-4px}
+.rng{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;min-height:44px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:24px;background:none;margin:0;font-size:16px}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);margin-top:-7.5px}input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
+input:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;margin:20px 0 0;font-size:19px}dt{color:var(--soft)}dd{margin:0;font-variant-numeric:tabular-nums}
+#fade{position:absolute;inset:0;background:#f3efff;opacity:0;pointer-events:none;transition:opacity .7s}
+#fade.on{opacity:1}
+#dead{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:300;font-size:clamp(34px,5vw,56px);opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 1px 24px rgba(26,18,52,.6)}
+#dead.on{opacity:1}
+
+/* touch */
+#pad{position:absolute;inset:0;display:none;pointer-events:none}
+.touch.on #pad{display:block}
+#stick{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:104px;height:104px;border-radius:50%;border:1.5px solid var(--line);left:calc(var(--l) + 20px);bottom:calc(var(--b) + 44px)}
+#knob i{position:absolute;inset:28px;border-radius:50%;background:rgba(255,244,232,.32)}
+.tb{position:absolute;border-radius:50%;border:1.5px solid var(--line);background:rgba(26,19,56,.26);width:62px;height:62px;display:grid;place-items:center;font-size:15px;pointer-events:auto;touch-action:none;text-align:center;line-height:1}
+.tb.d{background:rgba(255,208,138,.42)}
+.touch.menu #pad,.touch:has(#talk:not([hidden])) #pad{visibility:hidden}
+.touch .keys,.touch #keysH{display:none!important}
+.touch #pauseB{bottom:auto;top:calc(var(--t) + 96px)}
+.touch #boss{bottom:auto;top:calc(var(--t) + 150px)}.touch #boss.on~#tip{top:236px}
+@media(max-width:640px){#area{top:25%}#hp{width:138px}#st{width:112px}#alt{font-size:34px}#place,.quest,#qn{font-size:16px}.sheet{background:linear-gradient(rgba(23,17,52,.72),rgba(23,17,52,.88))}#title{background:linear-gradient(0deg,rgba(30,20,60,.84),rgba(30,20,60,.1) 70%)}}
+@media(max-height:520px){.keys{margin-top:12px;gap:3px 22px;font-size:14px}#title p{margin-top:8px}.go{margin-top:10px}#title h1{font-size:clamp(56px,24vh,110px)}}
+@media(max-height:520px){.touch #quest,.touch #qn{position:absolute;right:calc(100% + 30px);margin:0;white-space:nowrap}.touch #quest{top:6px}.touch #qn{top:36px}.touch #tip,.touch #boss.on~#tip{top:auto;bottom:10px;left:44%;max-width:47vw;font-size:17px;padding:6px 14px}.touch #boss{top:14px;left:48%;width:33vw;font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="game">
+  <canvas id="gl" tabindex="0" aria-label="Hoarfell game view"></canvas>
+  <canvas id="ov" aria-hidden="true"></canvas>
+  <div id="hud">
+    <div class="tl">
+      <div class="emb"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1.5C13 6 18 8.5 18 13.500a7 7 0 0 1-14 0C4 10 6.500 9 7.500 6 9 8 10 8 11 1.500Z" fill="currentColor"/></svg><span id="emb">0</span></div>
+      <div class="bar" id="hp"><u></u><i></i></div>
+      <div class="bar" id="st"><i></i></div>
+      <div class="pips" id="pips"></div>
+    </div>
+    <div class="tr"><div id="alt">2,438m</div><div id="place"></div><div class="quest" id="quest">Lanterns lit</div><div id="qn">0 of 3</div></div>
+    <button id="pauseB" aria-label="Pause"><i></i><i></i></button>
+    <div id="boss"><div id="bossN"></div><div class="bar"><u></u><i></i></div><div class="bar p"><i></i></div></div>
+    <div id="area"></div>
+    <div id="tip" role="status"></div>
+  </div>
+  <div id="pad" aria-hidden="true"><div id="stick"><div id="knob"><i></i></div></div></div>
+  <div id="dead">The cold took you</div>
+  <div id="fade"></div>
+
+  <section id="talk" hidden><div><div id="who"></div><div id="line"></div><div id="opts"></div><div id="next"></div></div></section>
+
+  <section id="title" class="sheet">
+    <h1>Hoarfell</h1>
+    <p>The lanterns on the pass have gone out, and the cold has started wearing the people it caught.</p>
+    <div class="go"><button class="big" id="begin">Begin</button><button class="big alt" id="cont" hidden>Continue</button></div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section id="rest" class="sheet" hidden>
+    <h2 id="restN"></h2><p id="restP"></p>
+    <div id="arts"></div><div id="stats"></div>
+    <div class="go"><button class="big" id="leave">Walk on</button></div>
+  </section>
+
+  <section id="pause" class="sheet" hidden>
+    <h2>Paused</h2>
+    <h3>Sound</h3>
+    <label class="rng">Music<input type="range" id="vMus" min="0" max="1" step=".05" value=".7"></label>
+    <label class="rng">Effects<input type="range" id="vSfx" min="0" max="1" step=".05" value=".8"></label>
+    <h3 id="keysH">Controls</h3><div class="keys" id="keys2" style="margin-top:0"></div>
+    <div class="go"><button class="big" id="resume">Resume</button><button class="big alt" id="retry">Back to last fire</button><button class="big alt" id="fresh">New game</button></div>
+  </section>
+
+  <section id="end" class="sheet" hidden>
+    <h2>The pass is open</h2>
+    <p>Far down the valley, someone sees the light and starts walking home. This is the end of the demo.</p>
+    <dl id="tally"></dl>
+    <div class="go"><button class="big" id="stay">Keep walking</button><button class="big alt" id="again">Start again</button></div>
+  </section>
+  <section id="nogl" class="sheet" hidden><h2>Hoarfell needs WebGL 2</h2><p>This browser has it switched off or does not support it. A current version of Chrome, Edge, Firefox or Safari will run the game.</p></section>
+</main>
+<script src="js/util.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/world.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
